@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Manage Movies</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        html, body {
+          height: 100%;
+          margin: 0;
+          padding: 0;
+          font-family: 'Segoe UI', sans-serif;
+          background: linear-gradient(to right, #e0eafc, #cfdef3);
+        }
+
+        body {
+          display: flex;
+          flex-direction: column;
+        }
+
+        .navbar {
+          background-color: #2d3436;
+        }
+
+        .nav-link {
+          color: #dfe6e9 !important;
+        }
+
+        .nav-link.active, .nav-link:hover {
+          color: #81ecec !important;
+        }
+
+        main {
+          flex: 1;
+          padding-top: 30px;
+        }
+
+        h2 {
+          color: #2d3436;
+          font-weight: 700;
+        }
+
+        .btn-success {
+          background-color: #0984e3;
+          border: none;
+        }
+
+        .btn-success:hover {
+          background-color: #74b9ff;
+        }
+
+        .table {
+          background-color: #ffffff;
+          border-radius: 10px;
+          overflow: hidden;
+          box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .table th {
+          background-color: #2d3436;
+          color: #ffffff;
+          font-weight: 500;
+        }
+
+        .table-striped tbody tr:nth-of-type(odd) {
+          background-color: #f9f9f9;
+        }
+
+        .table td, .table th {
+          vertical-align: middle;
+          text-align: center;
+        }
+
+        .btn-sm {
+          font-size: 0.85rem;
+          padding: 0.4rem 0.65rem;
+        }
+
+        .btn-primary {
+          background-color: #6c5ce7;
+          border: none;
+        }
+
+        .btn-primary:hover {
+          background-color: #a29bfe;
+        }
+
+        .btn-danger {
+          background-color: #d63031;
+          border: none;
+        }
+
+        .btn-danger:hover {
+          background-color: #ff7675;
+        }
+
+        .rounded-circle {
+          border: 2px solid #0984e3;
+        }
+
+        footer {
+          background-color: #2d3436;
+          color: #dfe6e9;
+          padding: 1rem 0;
+          text-align: center;
+          font-size: 0.9rem;
+        }
+
+        .fade-in {
+          animation: fadeIn 0.8s ease;
+        }
+
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(15px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="/admin/dashboard">🎬 Admin Panel</a>
+        <div class="collapse navbar-collapse justify-content-end">
+            <ul class="navbar-nav">
+                <li class="nav-item"><a class="nav-link active" href="/admin/dashboard">Dashboard</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/admin/manage-movies">Manage Movies</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/admin/manage-theaters">Manage Theater</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/admin/manage-shows">Manage Shows</a></li>
+                <li class="nav-item"><a class="nav-link active" href="/logout">Logout</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<main class="container fade-in">
+    <h2 class="mb-4 text-center">Manage Movies</h2>
+
+    <div class="mb-3 text-end">
+        <a href="/admin/movies/add" class="btn btn-success">➕ Add New Movie</a>
+    </div>
+
+    <div th:if="${#lists.isEmpty(movies)}">
+        <p class="text-center text-muted">🎞️ No movies available. Please add one.</p>
+    </div>
+
+    <table class="table table-bordered table-striped table-hover text-center" th:if="${not #lists.isEmpty(movies)}">
+        <thead>
+        <tr>
+            <th>Poster</th>
+            <th>Title</th>
+            <th>Genre</th>
+            <th>Duration</th>
+            <th>Description</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="movie : ${movies}">
+            <td>
+                <img th:src="@{'/admin/image/' + ${movie.id}}" class="rounded-circle" style="height: 60px; width: 60px; object-fit: cover;">
+            </td>
+            <td th:text="${movie.title}"></td>
+            <td th:text="${movie.genre}"></td>
+            <td th:text="${movie.duration + ' min'}"></td>
+            <td th:text="${movie.description}"></td>
+            <td>
+                <a th:href="@{'/admin/edit/' + ${movie.id}}" class="btn btn-primary btn-sm me-1">✏️ Edit</a>
+                <a th:href="@{'/admin/delete/' + ${movie.id}}" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure?')">🗑️ Delete</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+
+<!-- Footer -->
+<footer class="mt-auto">
+    <div class="container">
+        <small>© 2025 Movie Booking System | Admin Panel. All rights reserved.</small>
+    </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

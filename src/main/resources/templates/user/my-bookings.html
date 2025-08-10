@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>My Bookings | MovieBooking</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- Bootstrap -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: linear-gradient(to right, #1c1c1c, #0f0f0f);
+      color: #f8f9fa;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    main {
+      flex: 1;
+      animation: fadeInMain 1s ease-in;
+    }
+
+    .navbar {
+      background-color: #111 !important;
+    }
+
+    .navbar-brand {
+      color: #ffc107 !important;
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+
+    .nav-link {
+      color: #ddd !important;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: #ffc107 !important;
+    }
+
+    h2 {
+      color: #ffc107;
+      font-weight: 600;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    #successMessage {
+      background-color: #28a745;
+      color: white;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1.5rem;
+      font-size: 1rem;
+      animation: fadeIn 0.8s ease-out;
+    }
+
+    .ticket-card {
+      background: repeating-linear-gradient(
+        45deg,
+        #1b1b1b,
+        #1b1b1b 10px,
+        #1c1c1c 10px,
+        #1c1c1c 20px
+      );
+      border: 1px dashed #ffc107;
+      border-radius: 15px;
+      margin-bottom: 20px;
+      padding: 20px;
+      animation: slideInUp 0.6s ease both;
+      box-shadow: 0 0 10px rgba(255, 193, 7, 0.2);
+      position: relative;
+    }
+
+    .ticket-card:before,
+    .ticket-card:after {
+      content: '';
+      position: absolute;
+      width: 25px;
+      height: 25px;
+      background: #0f0f0f;
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 1;
+    }
+
+    .ticket-card:before {
+      left: -12.5px;
+    }
+
+    .ticket-card:after {
+      right: -12.5px;
+    }
+
+    .badge {
+      font-size: 0.9rem;
+      padding: 0.5em 0.8em;
+    }
+
+    footer {
+      background-color: #111;
+      color: #bbb;
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    @keyframes fadeInMain {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slideInUp {
+      from {
+        opacity: 0;
+        transform: translateY(50px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ticket-info span {
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+
+    .ticket-info strong {
+      color: #ffc107;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">🎥 MovieBooking</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" th:href="@{/user/index}">Now Showing</a></li>
+        <li class="nav-item"><a class="nav-link active" th:href="@{/user/my-bookings}">My Bookings</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/user/profile}">Profile</a></li>
+        <li class="nav-item"><a class="nav-link" th:href="@{/logout}">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main class="container py-5">
+
+  <!-- Flash Message -->
+  <div id="successMessage" th:if="${message}" th:text="${message}"></div>
+
+  <h2 class="mb-4 text-center">🎟️ My Bookings</h2>
+
+  <!-- No Bookings -->
+  <div th:if="${#lists.isEmpty(bookings)}">
+    <div class="alert alert-warning text-dark">You have not made any bookings yet.</div>
+  </div>
+
+  <!-- Ticket-style Booking List -->
+  <div th:if="${!#lists.isEmpty(bookings)}">
+    <div th:each="booking : ${bookings}" class="ticket-card">
+      <div class="row">
+        <div class="col-md-8 ticket-info">
+          <span><strong>🎬 Movie:</strong> <span th:text="${booking.show.movie.title}">Title</span></span><br>
+          <span><strong>🏛️ Theater:</strong> <span th:text="${booking.show.theater.name}">Theater</span></span><br>
+          <span><strong>📅 Date:</strong> <span th:text="${#temporals.format(booking.show.showDate, 'dd-MM-yyyy')}">Date</span></span><br>
+          <span><strong>⏰ Time:</strong> <span th:text="${#temporals.format(booking.show.showTime, 'hh:mm a')}">Time</span></span><br>
+          <span><strong>💺 Seats:</strong> <span th:text="${#strings.listJoin(booking.seatNumbers, ', ')}">A1, A2</span></span>
+        </div>
+        <div class="col-md-4 text-end">
+          <p><strong>💰 Total:</strong> ₹ <span th:text="${booking.totalAmount}">0</span></p>
+          <span th:if="${booking.paid}" class="badge bg-success">Paid</span>
+          <span th:unless="${booking.paid}" class="badge bg-danger">Pending</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Footer -->
+<footer>
+  <div class="container">
+    <span>© 2025 MovieBooking. All rights reserved.</span>
+  </div>
+</footer>
+
+<!-- Flash Message Fade-out -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const successMessage = document.getElementById("successMessage");
+    if (successMessage) {
+      setTimeout(() => {
+        successMessage.style.opacity = "0";
+        setTimeout(() => {
+          successMessage.style.display = "none";
+        }, 500);
+      }, 4000);
+    }
+  });
+</script>
+
+<!-- Bootstrap Bundle -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

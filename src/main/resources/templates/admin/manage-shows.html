@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Manage Shows</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      padding-bottom: 80px;
+      font-family: 'Segoe UI', sans-serif;
+      background: #0f2027;  /* fallback */
+      background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+      color: #fff;
+      overflow-x: hidden;
+    }
+
+    .table td, .table th {
+      vertical-align: middle;
+    }
+
+    .btn-sm {
+      font-size: 0.85rem;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn-sm:hover {
+      transform: scale(1.05);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    }
+
+    /* Animated content container */
+    .container {
+      animation: slideFadeIn 0.8s ease-in-out;
+      position: relative;
+      z-index: 2;
+    }
+
+    @keyframes slideFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Table hover highlight */
+    tbody tr:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+      transition: background-color 0.3s ease;
+    }
+
+    /* Floating particles like film sparks */
+    .bg-effects {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .circle {
+      position: absolute;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.05);
+      animation: floatAnim 15s linear infinite;
+    }
+
+    .circle:nth-child(1) {
+      width: 80px; height: 80px;
+      left: 10%; top: 20%;
+      animation-delay: 0s;
+    }
+
+    .circle:nth-child(2) {
+      width: 40px; height: 40px;
+      left: 50%; top: 70%;
+      animation-delay: 3s;
+    }
+
+    .circle:nth-child(3) {
+      width: 100px; height: 100px;
+      left: 80%; top: 30%;
+      animation-delay: 6s;
+    }
+
+    .circle:nth-child(4) {
+      width: 60px; height: 60px;
+      left: 30%; top: 80%;
+      animation-delay: 9s;
+    }
+
+    @keyframes floatAnim {
+      0% {
+        transform: translateY(0) scale(1);
+        opacity: 0.1;
+      }
+      50% {
+        transform: translateY(-30px) scale(1.2);
+        opacity: 0.3;
+      }
+      100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.1;
+      }
+    }
+
+    footer {
+      z-index: 2;
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- Background effects -->
+<div class="bg-effects">
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+  <div class="circle"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand fw-bold" href="/admin/dashboard">🎬 Admin Panel</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="/admin/dashboard">Dashboard</a></li>
+        <li class="nav-item"><a class="nav-link" href="/admin/manage-movies">Manage Movies</a></li>
+        <li class="nav-item"><a class="nav-link" href="/admin/manage-theaters">Manage Theaters</a></li>
+        <li class="nav-item"><a class="nav-link active" href="/admin/manage-shows">Manage Shows</a></li>
+        <li class="nav-item"><a class="nav-link" href="/logout">Logout</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-primary">Manage Shows</h2>
+    <a class="btn btn-success" href="/admin/shows/add">➕ Add Show</a>
+  </div>
+
+  <!-- No Shows Message -->
+  <div th:if="${#lists.isEmpty(shows)}" class="alert alert-warning text-center">
+    No shows available. Please add one using the button above.
+  </div>
+
+  <!-- Shows Table -->
+  <div th:if="${!#lists.isEmpty(shows)}" class="table-responsive">
+    <table class="table table-hover table-bordered text-white">
+      <thead class="table-dark">
+      <tr>
+        <th>🎥 Movie</th>
+        <th>🏛️ Theater</th>
+        <th>🕒 Showtime</th>
+        <th>💰 Price (₹)</th>
+        <th class="text-center">⚙️ Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="show : ${shows}">
+        <td th:text="${show.movie.title}">Movie Title</td>
+        <td th:text="${show.theater.name + ' - ' + show.theater.location}">Theater Info</td>
+        <td th:text="${#temporals.format(show.showDateTime, 'yyyy-MM-dd HH:mm')}">2025-07-24 19:00</td>
+        <td th:text="${show.price}">250</td>
+        <td class="text-center">
+          <a th:href="@{'/admin/shows/edit/' + ${show.id}}" class="btn btn-sm btn-warning me-1">✏️ Edit</a>
+          <a th:href="@{'/admin/shows/delete/' + ${show.id}}" class="btn btn-sm btn-danger"
+             onclick="return confirm('Are you sure you want to delete this show?')">🗑️ Delete</a>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Footer -->
+<footer class="bg-dark text-white text-center py-3 mt-5 fixed-bottom">
+  <div class="container">
+    <p class="mb-0">&copy; 2025 Movie Ticket Booking System. All rights reserved.</p>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
